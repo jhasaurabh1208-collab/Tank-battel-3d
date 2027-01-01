@@ -56,10 +56,10 @@ button{font:inherit;border:0;border-radius:10px;background:#fff;color:#1f2a33;pa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color('#9fd0e8');S.fog=new THREE.Fog('#9fd0e8',60,140);
 const C=new THREE.PerspectiveCamera(60,1,.1,400);
-const sun=new THREE.DirectionalLight('#fff',.8);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50});sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight('#fff',.8);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50});sun.shadow.mapSize.set(1024,1024);
 S.add(sun,sun.target,new THREE.HemisphereLight('#fff','#80704a',.6));
 function T(base,draw){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);
  for(let i=0;i<900;i++){x.fillStyle=i%2?'#0002':'#fff2';x.fillRect(Math.random()*128,Math.random()*128,2,2)}if(draw)draw(x);const t=new THREE.CanvasTexture(c);return t}
@@ -72,7 +72,7 @@ function mesh(g,c,x,y,z,p){const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z
 const box=(w,h,d,c,x,y,z,p=S)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
 const cyl=(a,b,h,c,x,y,z,p=S,n=14)=>mesh(new THREE.CylinderGeometry(a,b,h,n),c,x,y,z,p);
 const cv=document.createElement('canvas');cv.width=cv.height=256;const g2=cv.getContext('2d');g2.fillStyle='#7f9a52';g2.fillRect(0,0,256,256);
-for(let i=0;i<9000;i++){g2.fillStyle=['#5f7a3a','#8fa862','#a08d5c','#6f8a45'][i%4];g2.fillRect(Math.random()*256,Math.random()*256,1+i%2,3)}
+for(let i=0;i<3500;i++){g2.fillStyle=['#5f7a3a','#8fa862','#a08d5c','#6f8a45'][i%4];g2.fillRect(Math.random()*256,Math.random()*256,1+i%2,3)}
 g2.fillStyle='#55585c';g2.fillRect(112,0,32,256);g2.fillRect(0,112,256,32);for(let i=0;i<1500;i++){g2.fillStyle=i%2?'#777a':'#333a';const a=Math.random()*256,b=112+Math.random()*32;g2.fillRect(a,b,2,2);g2.fillRect(b,a,2,2)}g2.fillStyle='#ddd';for(let i=0;i<256;i+=24){g2.fillRect(i,127,12,2);g2.fillRect(127,i,2,12)}
 const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
 const ground=box(1,1,1,'#fff',0,-.5,0);ground.material.map=tex;ground.castShadow=false;
@@ -159,7 +159,7 @@ function radar(){const k=260/(half*2),X=v=>130-v*k;m.fillStyle='#24391f';m.fillR
  drops.forEach(d=>{m.fillStyle='#ffd23f';m.fillRect(X(d.g.position.x)-5,X(d.g.position.z)-5,10,10)});
  foes.forEach(f=>{if(f.seen>0||reveal>0){m.fillStyle=f.color;m.beginPath();m.arc(X(f.t.position.x),X(f.t.position.z),7,0,7);m.fill()}});
  m.save();m.translate(X(me.g.position.x),X(me.g.position.z));m.rotate(-me.g.rotation.y);m.fillStyle='#fff';m.beginPath();m.moveTo(0,-11);m.lineTo(7,8);m.lineTo(-7,8);m.fill();m.restore()}
-function size(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;if(!on)C.setViewOffset(innerWidth,innerHeight,innerWidth*.22,0,innerWidth,innerHeight);C.updateProjectionMatrix()}
+function size(){R.setPixelRatio(Math.min(devicePixelRatio,1.35));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;if(!on)C.setViewOffset(innerWidth,innerHeight,innerWidth*.22,0,innerWidth,innerHeight);C.updateProjectionMatrix()}
 addEventListener('resize',size);size();resize(40);
 R.setAnimationLoop(t=>{const dt=Math.min((t-last)/1000,.05);last=t;
  fx=fx.filter(f=>{f.life-=dt;if(f.v){f.v.y-=(f.grow?0:18)*dt;f.m.position.addScaledVector(f.v,dt)}else f.m.position.y+=dt;f.m.scale.addScalar(dt*f.grow);f.m.material.opacity=Math.max(0,f.life/f.max)*.7;if(f.life<=0){S.remove(f.m);f.m.geometry.dispose();f.m.material.dispose()}return f.life>0});
