@@ -172,5 +172,30 @@ size();tier=1;dress();grow(8,40,30);C.setViewOffset(innerWidth,innerHeight,inner
 pick('colors',['#4b6b3a','#2f6db5','#c2a35b','#555b63','#7a4fc4'],v=>paint=v);pick('stickers',['⭐','🔥','💀','🐯','⚡'],v=>sticker=v);
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+ <script>
+// PBR look + classic colors
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+foeColors.splice(0,5,'#8b2f2a','#a0662b','#5c4a72','#7a3b4f','#5d4532');
+function shine(){S.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial)return;
+const metal=Object.values(cache).includes(m.map)||m.color.getHexString()==='2b333b';
+m.metalness=metal?.4:0;m.roughness=metal?.45:.85})}
+const oldDress=dress;dress=function(){oldDress();shine()};
+const classic=['#4b5320','#7b6d4a','#5a5f63','#2f4538','#2c3e57'];
+[...$('colors').children].forEach((b,i)=>{b.style.background=classic[i];
+b.onclick=()=>{paint=classic[i];[...$('colors').children].forEach(c=>c.className='');b.className='sel';dress()}});
+paint=classic[0];dress();
+
+// Boss tank on wave 3, 6, 9...
+function danger(){const d=document.createElement('div');d.textContent='⚠ DANGER! BOSS TANK COMING ⚠';
+d.style.cssText='position:fixed;top:30%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#c8102e;color:#fff;padding:10px 18px;border-radius:8px;pointer-events:none';
+document.body.append(d);beep(200,900);setTimeout(()=>d.remove(),3500)}
+const oldSpawn=spawn;spawn=function(){oldSpawn();
+if(wave%3===0){const f=foes[0];f.t.scale.setScalar(1.8);f.hp=20+wave*3;f.rel=2;f.cool=5;danger()}shine()};
+
+// Bigger finger rotate area
+const css=document.createElement('style');
+css.textContent='#pad,#act,#dpad,#hud,#map{pointer-events:none}#pad button{pointer-events:auto}';
+document.head.append(css);
+ </script>
 </body>
 </html>
